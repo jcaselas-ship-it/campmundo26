@@ -167,10 +167,17 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .vt a[data-v=match]{--c:#4f8fd6}.vt a[data-v=jugadores]{--c:#2fa39a}.vt a[data-v=previo]{--c:#9b6fd6}.vt a[data-v=finales]{--c:#d9534f}.vt a[data-v=espectaculares]{--c:#e07b39}
 @media(max-width:600px){.vt{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.vt a{justify-content:center;padding:6px 4px;font-size:13px;min-height:36px}}
 @media(max-width:600px){.mtab .tn{display:none}}
+
+.foot{margin-top:26px;border-top:1px solid var(--line);padding-top:12px}.foot .copy{margin:8px 0 0;font-size:13px;color:var(--mut);text-align:center}
+.intro{position:relative;margin-bottom:16px;border-color:color-mix(in srgb,var(--gold) 55%,var(--line))}.intro h2{font:700 26px/1.15 Spectral,serif;margin:0 0 8px;padding-right:40px}
+.intro ol{margin:0 0 8px;padding-left:20px;line-height:1.55}.intro li{margin-bottom:6px}.intro .x{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--btn);color:var(--ink);cursor:pointer}
+.tools .hlp{width:40px;height:40px;border-radius:10px;border:1px solid color-mix(in srgb,var(--gold) 55%,var(--line));background:color-mix(in srgb,var(--gold) 14%,var(--card));color:var(--goldtx);font:700 20px Spectral,serif;cursor:pointer}
+@media(max-width:600px){.tools .hlp{width:36px;height:36px}.band h1{padding-right:190px}.tools .fbl{padding:0 8px;font-size:12.5px}}
+#mGraph rect.hit{cursor:pointer}#mGraph rect.hit:hover{fill:color-mix(in srgb,var(--ink) 5%,transparent)}
 </style></head><body>
 <div class="band">
  <div class="top">
-  <div class="hd"><h1 id="ttl">Mundial Ajedrez 2026</h1><p class="sub" id="sub"></p></div><div class="tools"><a class="b fbl" id="fbG" href="https://docs.google.com/forms/d/e/1FAIpQLSdwDSSZ0Bppz-omCuSDfjXAFXw6Pyk7mOW5IOyehqn2wEcsXw/viewform" target="_blank" rel="noopener">Dar mi opinión</a><details class="card set" id="set"><summary aria-label="Ajustes: tablero, piezas, tema y sonido" title="Ajustes">⚙</summary><div class="g">
+  <div class="hd"><h1 id="ttl">Mundial Ajedrez 2026</h1><p class="sub" id="sub"></p></div><div class="tools"><button class="hlp" id="bHelp" aria-label="Cómo se juega" title="Cómo se juega">?</button><a class="b fbl" id="fbG" href="https://docs.google.com/forms/d/e/1FAIpQLSdwDSSZ0Bppz-omCuSDfjXAFXw6Pyk7mOW5IOyehqn2wEcsXw/viewform" target="_blank" rel="noopener">Dar mi opinión</a><details class="card set" id="set"><summary aria-label="Ajustes: tablero, piezas, tema y sonido" title="Ajustes">⚙</summary><div class="g">
     <div class="sw" id="bdSw" role="radiogroup" aria-label="Tablero"></div>
     <label>Piezas<select id="pzSel"></select></label>
     <label>Sonido<select id="sdSel"></select></label><button class="b" id="bSnd" aria-pressed="true" style="align-self:end">Sonido: sí</button>
@@ -181,6 +188,14 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
  </div>
  <nav class="vt" id="vt"><a href="#jugar" data-v="jugar">Jugar</a><a href="#match" data-v="match">El match</a><a href="#jugadores" data-v="jugadores">Jugadores</a><a href="#previo" data-v="previo">Previo</a><a href="#finales" data-v="finales">Finales</a><a href="#espectaculares" data-v="espectaculares">Espectaculares</a></nav>
  <section id="vJugar">
+ <div class="card intro" id="intro" hidden><button class="x" id="inX" aria-label="Cerrar">✕</button>
+  <h2>Juega como un campeón del mundo</h2>
+  <ol><li><b>Elige jugador y partida.</b> Juegas con Gukesh o con Sindarov una partida del Mundial 2026, desde la jugada 8.</li>
+  <li><b>Adivina sus jugadas.</b> En cada parada mueve la pieza que jugarías tú (arrastrando o tocando origen y destino). Luego ves qué jugó él y qué prefería el motor.</li>
+  <li><b>Tu puntuación.</b> El dato grande es el <b>% de la precisión del jugador</b>: 100&nbsp;% es jugar con la misma precisión que él en esas posiciones; más de 100&nbsp;%, mejor que él. La precisión mide cuánta probabilidad de ganar pierde cada jugada, como en Lichess.</li>
+  <li><b>¿Atascado?</b> Hasta 3 pistas por parada, o activa el modo aprendizaje (no cuenta para el Elo).</li></ol>
+  <p class="sub">Además: el match partida a partida, los jugadores, sus partidas previas, finales y jugadas espectaculares para resolver.</p>
+  <div class="btns"><button class="b pri" id="inOk">¡A jugar!</button></div></div>
  <div class="main">
   <div class="bw"><div class="evb" id="evb"><i id="evf" style="height:50%"></i><b id="evt" style="bottom:4px">0.0</b></div>
   <div class="bx"><div class="board" id="board"></div></div><div class="stamp" id="stamp">Preparando la partida…</div>
@@ -207,7 +222,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
    <div class="side"><div class="mvh"><b id="mvT"></b><button class="x" id="mvX" aria-label="Cerrar el visor">✕</button></div><p class="meta" id="mvM"></p>
     <div class="nav mvn"><button id="mvF" aria-label="Inicio">⏮</button><button id="mvP" aria-label="Anterior">◀</button><button id="mvN" aria-label="Siguiente">▶</button><button id="mvL" aria-label="Final">⏭</button><button id="mvR" aria-label="Girar el tablero">⇅</button></div>
     <div class="card moves" id="mvMoves"></div><button class="b" id="mvJ" style="--c:var(--gold);margin-top:10px">Jugar esta partida</button></div></div></div>
-  <div class="card" style="margin-top:14px"><b>El marcador, partida a partida</b><div class="fig" style="height:220px"><svg id="mGraph"></svg></div><p class="note" style="margin-top:6px">Puntos acumulados de cada jugador. Las tablas suman ½ a los dos.</p></div>
+  <div class="card" style="margin-top:14px"><b>El marcador, partida a partida</b><div class="fig" style="height:220px"><svg id="mGraph"></svg></div><p class="note" style="margin-top:6px">Puntos acumulados de cada jugador. Las tablas suman ½ a los dos. Los círculos marcan las partidas decisivas; pulsa cualquier partida del gráfico para verla.</p></div>
   <div class="card" style="margin-top:14px;overflow-x:auto"><table class="mtab" id="mTab"></table></div>
  </section>
 
@@ -220,12 +235,13 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
  <section id="vPz" hidden>
   <div class="pzw"><div class="bw"><div></div><div class="bx"><div class="board" id="pzBoard"></div></div><div class="stamp" id="pzStamp">Elige una posición</div></div>
   <div class="side"><div class="card"><div class="prompt" id="pzPrompt"></div><div class="meta" id="pzMeta"></div><div class="hintbox" id="pzHint" hidden></div></div>
-   <div class="btns"><button class="b" id="pzH" style="--c:var(--gold)">Pista</button><button class="b" id="pzS" style="--c:var(--blue)">Ver la solución</button><button class="b" id="pzR" style="--c:var(--bad)">Repetir</button><button class="b" id="pzN" style="--c:#2fa39a">Siguiente</button></div>
+   <div class="btns"><button class="b" id="pzH" style="--c:var(--gold)">Pista</button><button class="b" id="pzS" style="--c:var(--blue)">Ver la solución</button><button class="b" id="pzR" style="--c:var(--bad)">Repetir</button><button class="b" id="pzN" style="--c:#2fa39a">Siguiente</button><button class="b pri" id="pzSh" hidden>Compartir</button></div>
    <div class="card"><b id="pzTitle"></b><div class="pzl" id="pzList"></div><p class="note" id="pzScore" style="margin-top:10px"></p></div>
    <div class="card moves" id="pzMoves"></div></div></div>
  </section>
 
- <p class="note">Prototipo para testers del club. Partidas del Campeonato del Mundo 2026 (solo las jugadas). Evaluaciones: Stockfish 17.1, profundidad 18, 4 mejores jugadas. La fórmula del Elo de precisión es provisional. Si juegas algo fuera de las 4 del motor, aquí se cuenta como pérdida grande; en la web real lo valorará un motor en el navegador.</p>
+ <footer class="foot"><p class="note">Prototipo para los testers del club. Partidas del Campeonato del Mundo 2026 y anteriores entre ambos jugadores (solo las jugadas). Evaluaciones: Stockfish 17.1, profundidad 18, 4 mejores jugadas; si juegas otra jugada, la valora al momento un motor en tu navegador. El Elo de precisión es aproximado y su escala, provisional.</p>
+  <p class="copy">© 2026 Escuela Técnica de Ajedrez · Todos los derechos reservados</p></footer>
 </div>
 <script>/* chess.js 0.10.3, BSD-2-Clause, Jeff Hlywa */
 /* chess.js 0.10.3, BSD-2-Clause, Jeff Hlywa */
@@ -2205,7 +2221,7 @@ function score(){$('meters').innerHTML=meters()}
 function finish(){
  $('prompt').innerHTML=`Fin de la partida: ${esc(GAME.res)}<small>${GAME.res==='1/2-1/2'?'La partida terminó en tablas.':'Ganó '+(GAME.res==='1-0'?GAME.w:GAME.b)+'.'}</small>`;$('pmeta').innerHTML='';
  const u=eloFromAcc(avg(stats.uAcc),stats.n),c=eloFromAcc(avg(stats.cAcc),stats.n),who=pl;played.add('P'+GAME.r+' con '+pl);lastRes={g:GAME.r,pl,u,c,pc:pctOf()};clearProg();gfSync();
- $('share').innerHTML=`<h2>Jugué como ${who}</h2><div class="sub">Mundial 2026 · Partida ${GAME.r} · ${esc(GAME.w)} – ${esc(GAME.b)}</div><div class="big">${pctOf()}%</div><div>de la precisión de ${who}</div><p class="sub">Elo de precisión aprox.: ${u} · ${who}: ${c} (escala provisional)</p>${meters()}${stats.learn?'<p class="sub">Jugada en modo aprendizaje</p>':''}<div class="btns" style="justify-content:center;margin-top:14px"><button class="b pri" id="bShare">Copiar mi resultado</button><button class="b" id="bGoFb">Dar mi opinión</button></div>`;$('bShare').onclick=()=>shareRes(u,c,pctOf());$('bGoFb').onclick=()=>$('fb').scrollIntoView({behavior:'smooth'});
+ $('share').innerHTML=`<h2>Jugué como ${who}</h2><div class="sub">Mundial 2026 · Partida ${GAME.r} · ${esc(GAME.w)} – ${esc(GAME.b)}</div><div class="big">${pctOf()}%</div><div>de la precisión de ${who}</div><p class="sub">Elo de precisión aprox.: ${u} · ${who}: ${c} (escala provisional)</p>${meters()}${stats.learn?'<p class="sub">Jugada en modo aprendizaje</p>':''}<div class="btns" style="justify-content:center;margin-top:14px"><button class="b pri" id="bShImg">Compartir imagen</button><button class="b" id="bShare">Copiar texto</button><button class="b" id="bGoFb">Dar mi opinión</button></div>`;$('bShare').onclick=()=>shareRes(u,c,pctOf());{const pc=pctOf();$('bShImg').onclick=()=>shareImg({kick:'Mundial de Ajedrez 2026 · Partida '+GAME.r,title:'Jugué como '+who,big:pc+'%',small:'de la precisión de '+who,line:GAME.w+' – '+GAME.b+' · Elo de precisión aprox. '+u,file:'mundial2026-p'+GAME.r+'.png'},$('bShImg'))}$('bGoFb').onclick=()=>{gfSync();window.open($('fbG').href,'_blank','noopener')};
  $('stamp').className='stamp';$('stamp').style.color='';$('stamp').textContent='Partida terminada';$('final').classList.add('on');graph();review=GAME.p.length;$('nav').classList.add('on');$('final').scrollIntoView({behavior:'smooth'});
 }
 function goReview(n){if(review==null)return;n=Math.max(0,Math.min(GAME.p.length,n));review=n;const c=new Chess();for(let i=0;i<n;i++)c.move(GAME.p[i]);ch=c;ply=n;showSq={};draw();evalBar();movesList();
@@ -2267,13 +2283,15 @@ function matchView(){let w=0,s=0;const acc=[[0,0]];GAMES.forEach(g=>{const gw=g.
  mGraph.acc=acc;drawMG()}
 const mGraph=$('mGraph');
 function drawMG(){const s=mGraph,acc=s.acc;if(!acc||$('vMatch').hidden)return;const W=s.clientWidth,H=s.clientHeight,n=acc.length-1,mx=Math.max(...acc.flat(),1),pad=28;
- const X=i=>pad+(W-pad-10)*i/n,Y=v=>H-20-(H-34)*v/mx;let h='';
+ const X=i=>pad+(W-pad-10)*i/n,Y=v=>H-20-(H-52)*v/mx;let h='';
  for(let v=0;v<=mx;v++)h+=`<line x1="${pad}" x2="${W-10}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--line)"/><text x="${pad-8}" y="${Y(v)+4}" font-size="11" text-anchor="end" style="fill:var(--mut)">${v}</text>`;
  for(let i=1;i<=n;i++)h+=`<text x="${X(i)}" y="${H-4}" font-size="11" text-anchor="middle" style="fill:var(--mut)">${i}</text>`;
  const line=(k,col)=>`<polyline points="${acc.map((a,i)=>X(i)+','+Y(a[k])).join(' ')}" fill="none" style="stroke:${col}" stroke-width="3" stroke-linejoin="round"/>`+acc.map((a,i)=>`<circle cx="${X(i)}" cy="${Y(a[k])}" r="3.5" style="fill:${col}"/>`).join('');
- h+=line(0,'var(--blue)')+line(1,'var(--gold)');const L=acc[n];h+=`<text x="${X(n)-4}" y="${Y(L[1])-8}" font-size="12" font-weight="700" text-anchor="end" style="fill:var(--goldtx)">Sindarov ${L[1]}</text><text x="${X(n)-4}" y="${Y(L[0])+18}" font-size="12" font-weight="700" text-anchor="end" style="fill:var(--blue)">Gukesh ${L[0]}</text>`;
+ h+=line(0,'var(--blue)')+line(1,'var(--gold)');
+ GAMES.forEach((g,k)=>{const i=k+1;if(g.res!=='1/2-1/2'){const wk=(g.res==='1-0'?g.w:g.b)==='Sindarov'?1:0,col=wk?'var(--gold)':'var(--blue)';h+=`<circle cx="${X(i)}" cy="${Y(acc[i][wk])}" r="9" fill="none" style="stroke:${col}" stroke-width="2.5"/><text x="${X(i)}" y="${Y(acc[i][wk])-14}" font-size="11" font-weight="700" text-anchor="middle" style="fill:${col}">${wk?'Sindarov':'Gukesh'}</text>`}
+  h+=`<rect class="hit" data-g="${k}" x="${X(i)-(W-pad-10)/n/2}" y="0" width="${(W-pad-10)/n}" height="${H}" fill="transparent"><title>Partida ${g.r}: ${g.w} – ${g.b} ${g.res==='1/2-1/2'?'½–½':g.res}. Pulsa para verla</title></rect>`});const L=acc[n];h+=`<text x="${X(n)-4}" y="${Y(L[1])-8}" font-size="12" font-weight="700" text-anchor="end" style="fill:var(--goldtx)">Sindarov ${L[1]}</text><text x="${X(n)-4}" y="${Y(L[0])+18}" font-size="12" font-weight="700" text-anchor="end" style="fill:var(--blue)">Gukesh ${L[0]}</text>`;
  s.innerHTML=h}
-new ResizeObserver(drawMG).observe(mGraph);
+new ResizeObserver(drawMG).observe(mGraph);mGraph.addEventListener('click',e=>{const r=e.target.closest('rect.hit');if(r)mvOpen(+r.dataset.g)});
 $('mTab').onclick=e=>{const v=e.target.closest('button[data-v]');if(v){mvOpen(+v.dataset.v);return}const b=e.target.closest('button[data-k]');if(!b)return;gi=+b.dataset.k;location.hash='jugar';reset()};
 // ---------- usted juega ----------
 const PZT={finales:'Finales',combinaciones:'Combinaciones',espectaculares:'Espectaculares'},PZI={finales:'Juega el final como lo hizo el campeón: varias jugadas seguidas.',combinaciones:'Encuentra el golpe táctico y sigue la combinación.',espectaculares:'Las jugadas más bonitas del match. ¿Las habrías visto?'};
@@ -2282,7 +2300,7 @@ let pzk='finales',pzi=0,pzc=null,pzStep=0,pzSel=null,pzHint=0,pzBusy=false,pzFai
 function pzOpen(k){pzk=k;$('pzTitle').textContent=PZT[k]+' · '+PZI[k];const L=PZ[k]||[];
  $('pzList').innerHTML=L.map((z,i)=>`<button data-i="${i}">${esc(z.id)} · ${z.t?esc(z.t):'Partida '+z.r}<small>${esc(z.who)} · ${lab(z.ply)}</small></button>`).join('');pzLoad(Math.min(pzi,L.length-1)<0?0:0)}
 function pzScore(){const L=PZ[pzk]||[],n=L.filter(z=>PS[z.id]).length;$('pzScore').textContent=`Resueltas: ${n} de ${L.length}`;[...$('pzList').children].forEach((b,i)=>{b.classList.toggle('on',i===pzi);b.classList.toggle('ok',!!PS[L[i].id])})}
-function pzLoad(i){const z=(PZ[pzk]||[])[i];if(!z)return;pzi=i;pzc=new Chess(z.fen);pzStep=0;pzSel=null;pzHint=0;pzBusy=false;pzFail=0;pzMarks=[];$('pzHint').hidden=true;
+function pzLoad(i){const z=(PZ[pzk]||[])[i];if(!z)return;$('pzSh').hidden=true;pzi=i;pzc=new Chess(z.fen);pzStep=0;pzSel=null;pzHint=0;pzBusy=false;pzFail=0;pzMarks=[];$('pzHint').hidden=true;
  const nu=Math.ceil(z.moves.length/2);$('pzPrompt').innerHTML=`${esc(lab(z.ply))} Juegas con ${esc(z.who)} (${z.ply%2?'negras':'blancas'})<small>Partida ${z.r} · ${esc(z.w)} – ${esc(z.b)} · ${nu} jugada${nu>1?'s':''} tuya${nu>1?'s':''}</small>`;
  const ev=z.mate?'mate':((z.ev>0?'+':'')+(z.ev/100).toFixed(1));$('pzMeta').innerHTML=`<span class="tag">Evaluación del módulo: ${esc(ev)}</span>`;
  const st=$('pzStamp');st.className='stamp';st.style.color='';st.innerHTML='Tu turno<small>mueve una pieza</small>';pzDraw();pzMovesList();pzScore()}
@@ -2297,7 +2315,7 @@ function pzStampSet(txt,col,small){const st=$('pzStamp');st.innerHTML=esc(txt)+(
 function pzPlay(san){const m=pzc.move(san);if(m)sfx(m.captured?'capture':'move');pzStep++;pzSel=null;pzMarks=[];pzDraw();pzMovesList();return m}
 function pzAfterUser(){const z=PZ[pzk][pzi];if(pzStep>=z.moves.length){pzDone();return}pzBusy=true;setTimeout(()=>{pzPlay(z.moves[pzStep]);pzBusy=false;if(pzStep>=z.moves.length)pzDone();else{$('pzStamp').classList.remove('show');$('pzStamp').innerHTML='Sigue<small>tu jugada</small>';$('pzStamp').style.color=''}},650)}
 function pzDone(){const z=PZ[pzk][pzi],clean=pzFail===0&&pzHint===0;if(clean||!PS[z.id]){PS[z.id]=clean?2:1;try{localStorage.setItem('pzSolved',JSON.stringify(PS))}catch(e){}}
- pzStampSet(clean?'¡Resuelta!':'Resuelta',clean?'var(--gold)':'var(--good)',clean?`como ${z.who} en la partida`:'con ayuda');sfx(clean?'champ':'good');pzScore()}
+ $('pzSh').hidden=false;pzStampSet(clean?'¡Resuelta!':'Resuelta',clean?'var(--gold)':'var(--good)',clean?`como ${z.who} en la partida`:'con ayuda');sfx(clean?'champ':'good');pzScore()}
 function pzTry(from,to){const z=PZ[pzk][pzi];const mv=pzc.move({from,to,promotion:'q'});if(!mv)return;const uci=from+to+(mv.promotion||'');pzc.undo();
  const exp=pzc.move(z.moves[pzStep]);pzc.undo();const expU=exp.from+exp.to+(exp.promotion||'');
  if(uci===expU){pzStampSet('¡Bien!','var(--gold)');pzPlay(z.moves[pzStep]);pzAfterUser();return}
@@ -2316,7 +2334,7 @@ $('pzN').onclick=()=>pzLoad((pzi+1)%(PZ[pzk]||[1]).length);
 document.addEventListener('click',e=>{const d=$('set');if(d.open&&!d.contains(e.target))d.open=false});
 
 let mvg=null,mvi=0,mvFlip=false,mvCp={},mvHost=null;
-function mvOpen(k,g,host){mvg=g||GAMES[k];mvHost=host||'vMatch';const card=$('mv');if(host==='vPrev')$('pvSlot').appendChild(card);else{const m=$('vMatch'),ref=m.querySelector('.card:not(.mv)');m.insertBefore(card,ref)}
+function mvOpen(k,g,host){mvg=g||GAMES[k];mvHost=host||'vMatch';const card=$('mv');if(host==='vPrev')$('pvSlot').appendChild(card);else{const m=$('vMatch'),ref=m.querySelector(':scope > .card:not(.mv)');m.insertBefore(card,ref)}
  $('mvJ').style.display=g?'none':'';mvi=0;mvFlip=false;mvCp={};(mvg.an?mvg.an.j:[]).forEach(r=>{if(r[7]!=null)mvCp[r[0]]=r[0]%2?-r[7]:r[7]});
  $('mvT').textContent=`${mvg.r?'Partida '+mvg.r+' · ':''}${mvg.w} – ${mvg.b} · ${mvg.res==='1/2-1/2'?'½–½':mvg.res}`;
  $('mvM').textContent=`${(mvg.d||'').split('/').reverse().join('/')}${mvg.ev?' · '+mvg.ev:''} · ${mvg.eco||''} ${(mvg.op||'').split(':')[0]}${mvg.we?` · Elo: ${mvg.w} ${mvg.we}, ${mvg.b} ${mvg.be}`:''}`;
@@ -2359,6 +2377,33 @@ function prevView(){if($('pvTab').dataset.ok)return;$('pvTab').dataset.ok=1;
  $('pvTab').innerHTML='<tr><th>Fecha</th><th class="tn">Torneo</th><th>Ritmo</th><th>Blancas – Negras</th><th class="op">Apertura</th><th>Jug.</th><th>Res.</th><th></th></tr>'+PREV.map((g,k)=>{const rs=g.res==='1/2-1/2'?'½–½':g.res;
   return `<tr><td>${esc(g.d.split('/').reverse().join('/'))}</td><td class="tn">${esc(g.ev)}</td><td>${ritmo(g)}</td><td>${esc(g.w)} – ${esc(g.b)}</td><td class="op">${esc(g.eco)} ${esc(g.op.split(':')[0])}</td><td>${Math.ceil(g.p.length/2)}</td><td class="rs${g.res==='1/2-1/2'?'':' w'}">${rs}</td><td><button data-pv="${k}" class="ver">Ver</button></td></tr>`}).join('')}
 $('pvTab').onclick=e=>{const b=e.target.closest('button[data-pv]');if(b)mvOpen(null,PREV[+b.dataset.pv],'vPrev')};
+
+// ---- portada ----
+function introShow(on){$('intro').hidden=!on;if(!on)try{localStorage.setItem('introSeen','1')}catch(e){}}
+$('inX').onclick=$('inOk').onclick=()=>introShow(false);
+$('bHelp').onclick=()=>{location.hash='jugar';introShow(true);$('intro').scrollIntoView({behavior:'smooth',block:'start'})};
+try{if(!localStorage.getItem('introSeen'))introShow(true)}catch(e){introShow(true)}
+// ---- tarjeta para compartir ----
+const SITE='jcaselas-ship-it.github.io/campmundo26';
+async function shareImg(o,btn){const W=1080,H=1080,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+ try{await document.fonts.ready}catch(e){}
+ const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#20242c');g.addColorStop(1,'#14161a');x.fillStyle=g;x.fillRect(0,0,W,H);
+ // tablero decorativo
+ x.globalAlpha=.10;for(let r=0;r<8;r++)for(let c=0;c<8;c++)if((r+c)%2){x.fillStyle='#7d9fb4';x.fillRect(W-8*50-40+c*50,40+r*50,50,50)}x.globalAlpha=1;
+ x.strokeStyle='#d4a72c';x.lineWidth=6;x.strokeRect(30,30,W-60,H-60);
+ x.textAlign='center';x.fillStyle='#9aa0a8';x.font='600 38px Inter,sans-serif';x.fillText(o.kick,W/2,200);
+ x.fillStyle='#ece9e2';x.font='700 84px Spectral,Georgia,serif';x.fillText(o.title,W/2,320);
+ x.fillStyle='#d4a72c';x.font='700 260px Spectral,Georgia,serif';x.fillText(o.big,W/2,600);
+ x.fillStyle='#ece9e2';x.font='600 48px Inter,sans-serif';x.fillText(o.small,W/2,690);
+ x.fillStyle='#9aa0a8';x.font='500 34px Inter,sans-serif';x.fillText(o.line,W/2,770);
+ x.fillStyle='#d4a72c';x.font='700 44px Inter,sans-serif';x.fillText('¿Lo superas?',W/2,880);
+ x.fillStyle='#9aa0a8';x.font='500 30px Inter,sans-serif';x.fillText(SITE,W/2,950);x.font='500 24px Inter,sans-serif';x.fillText('© Escuela Técnica de Ajedrez',W/2,995);
+ const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const file=new File([blob],o.file,{type:'image/png'});
+ const txt=o.title+': '+o.big+' '+o.small+'. ¿Lo superas? https://'+SITE+'/';
+ try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=o.file;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);if(btn)btn.textContent='Imagen descargada'}
+window.__shareImg=shareImg;
+$('pzSh').onclick=()=>{const z=PZ[pzk][pzi];shareImg({kick:'Mundial de Ajedrez 2026 · '+PZT[pzk],title:'Resolví '+z.id,big:'✓',small:(PS[z.id]===2?'sin ayuda, como ':'jugando como ')+z.who,line:'Partida '+z.r+' · '+z.w+' – '+z.b,file:'mundial2026-'+z.id+'.png'},$('pzSh'))};
 window.__pz={load:i=>pzLoad(i),st:()=>({k:pzk,i:pzi,step:pzStep,fen:pzc&&pzc.fen(),z:(PZ[pzk]||[])[pzi]})};
 const hv=location.hash.slice(1);
 reset();
