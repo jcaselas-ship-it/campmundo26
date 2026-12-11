@@ -153,6 +153,12 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .mv .mvh{display:flex;align-items:center;gap:8px}.mv .mvh b{font:700 20px/1.2 Spectral,serif;flex:1}.mv .x{width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--btn);color:var(--ink);cursor:pointer}
 .mv .mvn{margin:10px 0;display:flex;gap:6px}.mv .mvn button{flex:1}
 #mvMoves{max-height:300px;overflow:auto}#mvMoves span{cursor:pointer;white-space:nowrap;padding:1px 3px;border-radius:4px}#mvMoves span.cur{background:var(--gold);color:#111}
+
+.pls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}@media(max-width:760px){.pls{grid-template-columns:minmax(0,1fr)}}
+.pl h2{font:700 26px/1.1 Spectral,serif;margin:0 0 4px}.pl .plk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.pl .plk div{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}.pl .plk b{display:block;font:700 26px/1.1 Spectral,serif;color:var(--goldtx)}.pl .plk span{font-size:12px;color:var(--mut)}
+.pl dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0 0 12px;font-size:14px}.pl dt{color:var(--mut)}.pl dd{margin:0}
+.pl .plh{display:block;margin-bottom:4px}.pl ul{margin:0 0 14px;padding-left:18px;font-size:14px;line-height:1.5}.pl a.b{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;text-decoration:none}
 </style></head><body>
 <div class="band">
  <div class="top">
@@ -165,7 +171,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
    </div></details></div>
   <div class="seg" id="sideSel"><button data-p="Gukesh" class="on">Con Gukesh</button><button data-p="Sindarov">Con Sindarov</button></div>
  </div>
- <nav class="vt" id="vt"><a href="#jugar" data-v="jugar">Jugar</a><a href="#match" data-v="match">El match</a><a href="#finales" data-v="finales">Finales</a><a href="#espectaculares" data-v="espectaculares">Espectaculares</a></nav>
+ <nav class="vt" id="vt"><a href="#jugar" data-v="jugar">Jugar</a><a href="#match" data-v="match">El match</a><a href="#jugadores" data-v="jugadores">Jugadores</a><a href="#finales" data-v="finales">Finales</a><a href="#espectaculares" data-v="espectaculares">Espectaculares</a></nav>
  <section id="vJugar">
  <div class="main">
   <div class="bw"><div class="evb" id="evb"><i id="evf" style="height:50%"></i><b id="evt" style="bottom:4px">0.0</b></div>
@@ -196,6 +202,9 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
   <div class="card" style="margin-top:14px"><b>El marcador, partida a partida</b><div class="fig" style="height:220px"><svg id="mGraph"></svg></div><p class="note" style="margin-top:6px">Puntos acumulados de cada jugador. Las tablas suman ½ a los dos.</p></div>
   <div class="card" style="margin-top:14px;overflow-x:auto"><table class="mtab" id="mTab"></table></div>
  </section>
+
+ <section id="vJug" hidden><div class="pls" id="pls"></div>
+  <p class="note" style="margin-top:12px">Elo FIDE de la lista de diciembre de 2026. Fuentes: FIDE, Chess.com y Wikipedia. El Elo cambia cada mes: el enlace lleva a la ficha oficial actualizada.</p></section>
  <section id="vPz" hidden>
   <div class="pzw"><div class="bw"><div></div><div class="bx"><div class="board" id="pzBoard"></div></div><div class="stamp" id="pzStamp">Elige una posición</div></div>
   <div class="side"><div class="card"><div class="prompt" id="pzPrompt"></div><div class="meta" id="pzMeta"></div><div class="hintbox" id="pzHint" hidden></div></div>
@@ -2229,8 +2238,8 @@ gfSync();
 
 try{const L=JSON.parse(localStorage.getItem('last')||'null');if(L&&GAMES[L.gi]&&(L.pl==='Gukesh'||L.pl==='Sindarov')){gi=L.gi;pl=L.pl;syncSide()}}catch(e){}
 // ---------- vistas ----------
-const VIEWS=['jugar','match','finales','espectaculares'];let view='jugar';
-function showView(v){if(!VIEWS.includes(v))v='jugar';view=v;$('vJugar').hidden=v!=='jugar';$('vMatch').hidden=v!=='match';$('vPz').hidden=!['finales','combinaciones','espectaculares'].includes(v);$('sub').hidden=v!=='jugar';
+const VIEWS=['jugar','match','jugadores','finales','espectaculares'];let view='jugar';
+function showView(v){if(!VIEWS.includes(v))v='jugar';view=v;$('vJugar').hidden=v!=='jugar';$('vMatch').hidden=v!=='match';$('vJug').hidden=v!=='jugadores';if(v==='jugadores')jugView();$('vPz').hidden=!['finales','combinaciones','espectaculares'].includes(v);$('sub').hidden=v!=='jugar';
  $('sideSel').style.visibility=v==='jugar'?'':'hidden';[...$('vt').children].forEach(a=>a.classList.toggle('on',a.dataset.v===v));
  if(v==='match')matchView();if(!$('vPz').hidden)pzOpen(v)}
 addEventListener('hashchange',()=>showView(location.hash.slice(1)));
@@ -2312,6 +2321,20 @@ $('mvR').onclick=()=>{mvFlip=!mvFlip;mvGo(mvi)};$('mvX').onclick=()=>{$('mv').hi
 $('mvMoves').onclick=e=>{const sp=e.target.closest('span[data-i]');if(sp)mvGo(+sp.dataset.i)};
 $('mvJ').onclick=()=>{if(!mvg)return;gi=GAMES.indexOf(mvg);location.hash='jugar';reset()};
 document.addEventListener('keydown',e=>{if(view!=='match'||!mvg||$('mv').hidden||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowLeft'){mvGo(mvi-1);e.preventDefault()}else if(e.key==='ArrowRight'){mvGo(mvi+1);e.preventDefault()}});
+
+const PLAYERS=[
+ {n:'Javokhir Sindarov',k:'Sindarov',fid:'14205483',fed:'Uzbekistán',nac:'8 de diciembre de 2005, Taskent (Uzbekistán)',elo:2782,rk:4,top:'Máximo: 2782 (diciembre de 2026)',gm:'Gran Maestro en 2018, con 12 años y 10 meses',
+  hit:['Campeón del mundo 2026, al ganar este match 7½–5½','Ganador del Torneo de Candidatos 2026 con 10 de 14, la puntuación más alta del formato actual','Ganador de la Copa del Mundo 2025, el más joven de la historia y el primer uzbeko','Oro por equipos con Uzbekistán en la Olimpiada de 2022']},
+ {n:'Gukesh Dommaraju',k:'Gukesh',fid:'46616543',fed:'India',nac:'29 de mayo de 2006, Chennai (India)',elo:2710,rk:28,top:'Máximo: 2794 (octubre de 2024)',gm:'Gran Maestro en 2019, con 12 años y 7 meses',
+  hit:['Campeón del mundo 2024–2026: ganó a Ding Liren 7½–6½ con 18 años, el campeón indiscutido más joven','Ganador del Torneo de Candidatos 2024, el más joven de la historia','Oro por equipos e individual en el primer tablero en la Olimpiada de 2024 (9 de 10)']}];
+function jugView(){if($('pls').dataset.ok)return;$('pls').dataset.ok=1;
+ const st=k=>{let w=0,d=0,l=0,ww=0,wb=0,pts=0;GAMES.forEach(g=>{const white=g.w===k,r=g.res;if(r==='1/2-1/2'){d++;pts+=.5}else if((r==='1-0')===white){w++;pts++;white?ww++:wb++}else l++});return {w,d,l,ww,wb,pts}};
+ const f=x=>x%1?(Math.floor(x)||'')+'½':String(x),pl2=(n,w)=>n+' '+w+(n===1?'':'s');
+ $('pls').innerHTML=PLAYERS.map(p=>{const s=st(p.k);return `<div class="card pl"><h2>${esc(p.n)}</h2><p class="meta">${esc(p.fed)} · FIDE ID ${p.fid}</p>
+  <div class="plk"><div><b>${p.elo}</b><span>Elo FIDE</span></div><div><b>${p.rk}.º</b><span>del mundo</span></div><div><b>${f(s.pts)}</b><span>puntos en el match</span></div></div>
+  <dl><dt>Nacimiento</dt><dd>${esc(p.nac)}</dd><dt>Título</dt><dd>${esc(p.gm)}</dd><dt>Elo</dt><dd>${esc(p.top)}</dd><dt>En el match</dt><dd>${pl2(s.w,'victoria')} (${s.ww} con blancas, ${s.wb} con negras), ${s.d} tablas y ${pl2(s.l,'derrota')}</dd></dl>
+  <b class="plh">Palmarés</b><ul>${p.hit.map(h=>`<li>${esc(h)}</li>`).join('')}</ul>
+  <a class="b pri" href="https://ratings.fide.com/profile/${p.fid}" target="_blank" rel="noopener">Ficha FIDE de ${esc(p.k)} ↗</a></div>`}).join('')}
 window.__pz={load:i=>pzLoad(i),st:()=>({k:pzk,i:pzi,step:pzStep,fen:pzc&&pzc.fen(),z:(PZ[pzk]||[])[pzi]})};
 const hv=location.hash.slice(1);
 reset();
