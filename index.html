@@ -159,6 +159,14 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .pl .plk div{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}.pl .plk b{display:block;font:700 26px/1.1 Spectral,serif;color:var(--goldtx)}.pl .plk span{font-size:12px;color:var(--mut)}
 .pl dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0 0 12px;font-size:14px}.pl dt{color:var(--mut)}.pl dd{margin:0}
 .pl .plh{display:block;margin-bottom:4px}.pl ul{margin:0 0 14px;padding-left:18px;font-size:14px;line-height:1.5}.pl a.b{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;text-decoration:none}
+
+.vt{gap:6px;border-bottom:0;padding-bottom:4px}
+.vt a{--c:var(--gold);color:color-mix(in srgb,var(--c) 75%,var(--ink));background:color-mix(in srgb,var(--c) 12%,transparent);border:1px solid color-mix(in srgb,var(--c) 40%,var(--line));border-radius:10px;display:inline-flex;align-items:center;min-height:40px}
+.vt a:hover{background:color-mix(in srgb,var(--c) 22%,transparent)}
+.vt a.on{background:var(--c);color:#16120a;border-color:var(--c)}
+.vt a[data-v=match]{--c:#4f8fd6}.vt a[data-v=jugadores]{--c:#2fa39a}.vt a[data-v=previo]{--c:#9b6fd6}.vt a[data-v=finales]{--c:#d9534f}.vt a[data-v=espectaculares]{--c:#e07b39}
+@media(max-width:600px){.vt{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.vt a{justify-content:center;padding:6px 4px;font-size:13px;min-height:36px}}
+@media(max-width:600px){.mtab .tn{display:none}}
 </style></head><body>
 <div class="band">
  <div class="top">
@@ -2348,8 +2356,8 @@ function prevView(){if($('pvTab').dataset.ok)return;$('pvTab').dataset.ok=1;
  PREV.forEach(g=>{const c=ritmo(g)==='Clásica';if(g.res==='1/2-1/2'){d++;if(c)dc++}else{const w=g.res==='1-0'?g.w:g.b;sc[w]++;if(c)cl[w]++}});
  $('pvH').innerHTML=`Antes del match: <b>Sindarov ${sc.Sindarov}</b> · Gukesh ${sc.Gukesh} · ${d} tablas`;
  $('pvS').textContent=`${PREV.length} partidas entre ellos. Solo clásicas: Sindarov ${cl.Sindarov}, Gukesh ${cl.Gukesh}, ${dc} ${dc===1?'tablas':'tablas'}.`;
- $('pvTab').innerHTML='<tr><th>Fecha</th><th>Torneo</th><th>Ritmo</th><th>Blancas – Negras</th><th class="op">Apertura</th><th>Jug.</th><th>Res.</th><th></th></tr>'+PREV.map((g,k)=>{const rs=g.res==='1/2-1/2'?'½–½':g.res;
-  return `<tr><td>${esc(g.d.split('/').reverse().join('/'))}</td><td>${esc(g.ev)}</td><td>${ritmo(g)}</td><td>${esc(g.w)} – ${esc(g.b)}</td><td class="op">${esc(g.eco)} ${esc(g.op.split(':')[0])}</td><td>${Math.ceil(g.p.length/2)}</td><td class="rs${g.res==='1/2-1/2'?'':' w'}">${rs}</td><td><button data-pv="${k}" class="ver">Ver</button></td></tr>`}).join('')}
+ $('pvTab').innerHTML='<tr><th>Fecha</th><th class="tn">Torneo</th><th>Ritmo</th><th>Blancas – Negras</th><th class="op">Apertura</th><th>Jug.</th><th>Res.</th><th></th></tr>'+PREV.map((g,k)=>{const rs=g.res==='1/2-1/2'?'½–½':g.res;
+  return `<tr><td>${esc(g.d.split('/').reverse().join('/'))}</td><td class="tn">${esc(g.ev)}</td><td>${ritmo(g)}</td><td>${esc(g.w)} – ${esc(g.b)}</td><td class="op">${esc(g.eco)} ${esc(g.op.split(':')[0])}</td><td>${Math.ceil(g.p.length/2)}</td><td class="rs${g.res==='1/2-1/2'?'':' w'}">${rs}</td><td><button data-pv="${k}" class="ver">Ver</button></td></tr>`}).join('')}
 $('pvTab').onclick=e=>{const b=e.target.closest('button[data-pv]');if(b)mvOpen(null,PREV[+b.dataset.pv],'vPrev')};
 window.__pz={load:i=>pzLoad(i),st:()=>({k:pzk,i:pzi,step:pzStep,fen:pzc&&pzc.fen(),z:(PZ[pzk]||[])[pzi]})};
 const hv=location.hash.slice(1);
