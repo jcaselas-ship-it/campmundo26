@@ -148,6 +148,11 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .tools .set .g{position:absolute;right:0;top:calc(100% + 6px);width:min(340px,calc(100vw - 24px));background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;z-index:30;box-shadow:0 12px 30px rgba(0,0,0,.35)}
 .tools .set .g .b{min-height:44px}
 @media(max-width:600px){.hd{padding-right:0;flex-basis:100%}.tools{top:2px}.band h1{padding-right:150px;font-size:24px}.tools .fbl{min-height:36px;padding:0 10px;font-size:13px}.tools .set summary{width:36px;height:36px;min-height:36px;font-size:20px}}
+
+.mtab td.bt{white-space:nowrap}.mtab button.ver{background:transparent}
+.mv .mvh{display:flex;align-items:center;gap:8px}.mv .mvh b{font:700 20px/1.2 Spectral,serif;flex:1}.mv .x{width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--btn);color:var(--ink);cursor:pointer}
+.mv .mvn{margin:10px 0;display:flex;gap:6px}.mv .mvn button{flex:1}
+#mvMoves{max-height:300px;overflow:auto}#mvMoves span{cursor:pointer;white-space:nowrap;padding:1px 3px;border-radius:4px}#mvMoves span.cur{background:var(--gold);color:#111}
 </style></head><body>
 <div class="band">
  <div class="top">
@@ -184,6 +189,10 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
   </section>
  <section id="vMatch" hidden>
   <p class="champ" id="champ"></p><p class="sub" id="mSub"></p>
+  <div class="card mv" id="mv" hidden style="margin-top:14px"><div class="pzw"><div class="bw"><div class="evb" id="mvEb"><i id="mvEf" style="height:50%"></i><b id="mvEt" style="bottom:4px">0.0</b></div><div class="bx"><div class="board" id="mvBoard"></div></div></div>
+   <div class="side"><div class="mvh"><b id="mvT"></b><button class="x" id="mvX" aria-label="Cerrar el visor">✕</button></div><p class="meta" id="mvM"></p>
+    <div class="nav mvn"><button id="mvF" aria-label="Inicio">⏮</button><button id="mvP" aria-label="Anterior">◀</button><button id="mvN" aria-label="Siguiente">▶</button><button id="mvL" aria-label="Final">⏭</button><button id="mvR" aria-label="Girar el tablero">⇅</button></div>
+    <div class="card moves" id="mvMoves"></div><button class="b" id="mvJ" style="--c:var(--gold);margin-top:10px">Jugar esta partida</button></div></div></div>
   <div class="card" style="margin-top:14px"><b>El marcador, partida a partida</b><div class="fig" style="height:220px"><svg id="mGraph"></svg></div><p class="note" style="margin-top:6px">Puntos acumulados de cada jugador. Las tablas suman ½ a los dos.</p></div>
   <div class="card" style="margin-top:14px;overflow-x:auto"><table class="mtab" id="mTab"></table></div>
  </section>
@@ -2233,7 +2242,7 @@ function matchView(){let w=0,s=0;const acc=[[0,0]];GAMES.forEach(g=>{const gw=g.
  const spark=g=>{const n=g.p.length,A2={};g.an.j.forEach(r=>A2[r[0]]=r[7]);let pts=[];for(let i=0;i<n;i++){const c=A2[i]!=null?(i%2?-A2[i]:A2[i]):0;pts.push(`${(108*i/(n-1)+1).toFixed(1)},${(14-12*(wp(c)-50)/50).toFixed(1)}`)}
   return `<svg viewBox="0 0 110 28" aria-hidden="true"><line x1="0" x2="110" y1="14" y2="14" style="stroke:var(--line)"/><polyline points="${pts.join(' ')}" fill="none" style="stroke:var(--ink)" stroke-width="1.3"/></svg>`};
  $('mTab').innerHTML='<tr><th>N.º</th><th>Fecha</th><th>Blancas – Negras</th><th class="op">Apertura</th><th>Jug.</th><th>Res.</th><th class="sp">Evaluación</th><th></th></tr>'+GAMES.map((g,k)=>{const rs=g.res==='1/2-1/2'?'½–½':g.res;
-  return `<tr><td class="n">${g.r}</td><td>${esc((g.d||'').slice(5).split('/').reverse().join('/'))}</td><td>${esc(g.w)} – ${esc(g.b)}</td><td class="op">${esc(g.eco||'')} ${esc((g.op||'').split(':')[0])}</td><td>${Math.ceil(g.p.length/2)}</td><td class="rs${g.res==='1/2-1/2'?'':' w'}">${rs}</td><td class="sp">${spark(g)}</td><td><button data-k="${k}">Jugar</button></td></tr>`}).join('');
+  return `<tr><td class="n">${g.r}</td><td>${esc((g.d||'').slice(5).split('/').reverse().join('/'))}</td><td>${esc(g.w)} – ${esc(g.b)}</td><td class="op">${esc(g.eco||'')} ${esc((g.op||'').split(':')[0])}</td><td>${Math.ceil(g.p.length/2)}</td><td class="rs${g.res==='1/2-1/2'?'':' w'}">${rs}</td><td class="sp">${spark(g)}</td><td class="bt"><button data-k="${k}">Jugar</button> <button data-v="${k}" class="ver">Ver</button></td></tr>`}).join('');
  mGraph.acc=acc;drawMG()}
 const mGraph=$('mGraph');
 function drawMG(){const s=mGraph,acc=s.acc;if(!acc||$('vMatch').hidden)return;const W=s.clientWidth,H=s.clientHeight,n=acc.length-1,mx=Math.max(...acc.flat(),1),pad=28;
@@ -2244,7 +2253,7 @@ function drawMG(){const s=mGraph,acc=s.acc;if(!acc||$('vMatch').hidden)return;co
  h+=line(0,'var(--blue)')+line(1,'var(--gold)');const L=acc[n];h+=`<text x="${X(n)-4}" y="${Y(L[1])-8}" font-size="12" font-weight="700" text-anchor="end" style="fill:var(--goldtx)">Sindarov ${L[1]}</text><text x="${X(n)-4}" y="${Y(L[0])+18}" font-size="12" font-weight="700" text-anchor="end" style="fill:var(--blue)">Gukesh ${L[0]}</text>`;
  s.innerHTML=h}
 new ResizeObserver(drawMG).observe(mGraph);
-$('mTab').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b)return;gi=+b.dataset.k;location.hash='jugar';reset()};
+$('mTab').onclick=e=>{const v=e.target.closest('button[data-v]');if(v){mvOpen(+v.dataset.v);return}const b=e.target.closest('button[data-k]');if(!b)return;gi=+b.dataset.k;location.hash='jugar';reset()};
 // ---------- usted juega ----------
 const PZT={finales:'Finales',combinaciones:'Combinaciones',espectaculares:'Espectaculares'},PZI={finales:'Juega el final como lo hizo el campeón: varias jugadas seguidas.',combinaciones:'Encuentra el golpe táctico y sigue la combinación.',espectaculares:'Las jugadas más bonitas del match. ¿Las habrías visto?'};
 let PS={};try{PS=JSON.parse(localStorage.getItem('pzSolved')||'{}')}catch(e){}
@@ -2284,6 +2293,25 @@ $('pzS').onclick=()=>{const z=PZ[pzk][pzi];if(!z||pzBusy)return;pzHint=9;pzBusy=
 $('pzR').onclick=()=>pzLoad(pzi);
 $('pzN').onclick=()=>pzLoad((pzi+1)%(PZ[pzk]||[1]).length);
 document.addEventListener('click',e=>{const d=$('set');if(d.open&&!d.contains(e.target))d.open=false});
+
+let mvg=null,mvi=0,mvFlip=false,mvCp={};
+function mvOpen(k){mvg=GAMES[k];mvi=0;mvFlip=false;mvCp={};mvg.an.j.forEach(r=>{if(r[7]!=null)mvCp[r[0]]=r[0]%2?-r[7]:r[7]});
+ $('mvT').textContent=`Partida ${mvg.r} · ${mvg.w} – ${mvg.b} · ${mvg.res==='1/2-1/2'?'½–½':mvg.res}`;
+ $('mvM').textContent=`${(mvg.d||'').split('/').reverse().join('/')} · ${mvg.eco||''} ${(mvg.op||'').split(':')[0]}`;
+ $('mv').hidden=false;mvGo(mvg.p.length);mvGo(0);$('mv').scrollIntoView({behavior:'smooth',block:'start'})}
+function mvGo(n){if(!mvg)return;n=Math.max(0,Math.min(mvg.p.length,n));const c=new Chess();let last=null;for(let i=0;i<n;i++)last=c.move(mvg.p[i]);mvi=n;
+ const bd=c.board();let s='';for(let rr=0;rr<8;rr++)for(let cc=0;cc<8;cc++){const r=mvFlip?7-rr:rr,col=mvFlip?7-cc:cc,sq='abcdefgh'[col]+(8-r),p=bd[r][col];let cls=(r+col)%2?'d':'l';
+  if(last&&(sq===last.from||sq===last.to))cls+=' hl';let x=p?`<i class="pc p${p.color}${p.type.toUpperCase()}"></i>`:'';if(rr===7)x+=`<span class="cr f">${'abcdefgh'[col]}</span>`;if(cc===0)x+=`<span class="cr r">${8-r}</span>`;s+=`<div class="sq ${cls}" data-sq="${sq}">${x}</div>`}
+ $('mvBoard').innerHTML=s;
+ // eval: posición tras n jugadas = antes del ply n
+ let cp=mvCp[n];const ev=$('mvEb');if(cp==null){ev.style.visibility='hidden'}else{ev.style.visibility='';const w=wp(cp);$('mvEf').style.height=w+'%';$('mvEt').textContent=(cp>0?'+':'')+(cp/100).toFixed(1)}
+ $('mvMoves').innerHTML=mvg.p.map((m,i)=>`${i%2===0?`<b>${i/2+1}.</b>`:''}<span data-i="${i+1}" class="${mvi===i+1?'cur':''}">${fig(m)}</span>`).join(' ')+`<b style="margin-left:6px">${mvg.res==='1/2-1/2'?'½–½':mvg.res}</b>`;
+ const cur=$('mvMoves').querySelector('.cur');if(cur){const box=$('mvMoves');box.scrollTop=cur.offsetTop-box.offsetTop-box.clientHeight/2}}
+$('mvF').onclick=()=>mvGo(0);$('mvP').onclick=()=>mvGo(mvi-1);$('mvN').onclick=()=>mvGo(mvi+1);$('mvL').onclick=()=>mvGo(mvg.p.length);
+$('mvR').onclick=()=>{mvFlip=!mvFlip;mvGo(mvi)};$('mvX').onclick=()=>{$('mv').hidden=true;mvg=null};
+$('mvMoves').onclick=e=>{const sp=e.target.closest('span[data-i]');if(sp)mvGo(+sp.dataset.i)};
+$('mvJ').onclick=()=>{if(!mvg)return;gi=GAMES.indexOf(mvg);location.hash='jugar';reset()};
+document.addEventListener('keydown',e=>{if(view!=='match'||!mvg||$('mv').hidden||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowLeft'){mvGo(mvi-1);e.preventDefault()}else if(e.key==='ArrowRight'){mvGo(mvi+1);e.preventDefault()}});
 window.__pz={load:i=>pzLoad(i),st:()=>({k:pzk,i:pzi,step:pzStep,fen:pzc&&pzc.fen(),z:(PZ[pzk]||[])[pzi]})};
 const hv=location.hash.slice(1);
 reset();
