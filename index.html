@@ -174,6 +174,13 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .tools .hlp{width:40px;height:40px;border-radius:10px;border:1px solid color-mix(in srgb,var(--gold) 55%,var(--line));background:color-mix(in srgb,var(--gold) 14%,var(--card));color:var(--goldtx);font:700 20px Spectral,serif;cursor:pointer}
 @media(max-width:600px){.tools .hlp{width:36px;height:36px}.band h1{padding-right:190px}.tools .fbl{padding:0 8px;font-size:12.5px}}
 #mGraph rect.hit{cursor:pointer}#mGraph rect.hit:hover{fill:color-mix(in srgb,var(--ink) 5%,transparent)}
+
+.mtab td.you{white-space:nowrap}.yc{display:inline-block;min-width:52px;text-align:center;font:700 12px Inter;padding:3px 6px;border-radius:999px;margin-right:4px;border:1px solid var(--line);color:var(--mut)}
+.yc.cg{background:color-mix(in srgb,#4f8fd6 20%,transparent);border-color:#4f8fd6;color:var(--ink)}.yc.cs{background:color-mix(in srgb,var(--gold) 20%,transparent);border-color:var(--gold);color:var(--ink)}
+.yc.top{box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 50%,transparent)}.yc.lr{font-weight:600}.yc.nn{opacity:.55}
+.me{margin-top:14px}.me .mek{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px}.me .mek div{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+.me .mek b{display:block;font:700 28px/1.1 Spectral,serif;color:var(--goldtx)}.me .mek span{font-size:12px;color:var(--mut)}.me a{color:var(--goldtx)}
+@media(max-width:600px){.me .mek{grid-template-columns:repeat(2,1fr)}.yc{min-width:0;margin:1px 2px 1px 0}.mtab td.you{white-space:normal}}
 </style></head><body>
 <div class="band">
  <div class="top">
@@ -217,7 +224,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
  </div>
   </section>
  <section id="vMatch" hidden>
-  <p class="champ" id="champ"></p><p class="sub" id="mSub"></p>
+  <p class="champ" id="champ"></p><p class="sub" id="mSub"></p><div class="card me" id="mMe"></div>
   <div class="card mv" id="mv" hidden style="margin-top:14px"><div class="pzw"><div class="bw"><div class="evb" id="mvEb"><i id="mvEf" style="height:50%"></i><b id="mvEt" style="bottom:4px">0.0</b></div><div class="bx"><div class="board" id="mvBoard"></div></div></div>
    <div class="side"><div class="mvh"><b id="mvT"></b><button class="x" id="mvX" aria-label="Cerrar el visor">✕</button></div><p class="meta" id="mvM"></p>
     <div class="nav mvn"><button id="mvF" aria-label="Inicio">⏮</button><button id="mvP" aria-label="Anterior">◀</button><button id="mvN" aria-label="Siguiente">▶</button><button id="mvL" aria-label="Final">⏭</button><button id="mvR" aria-label="Girar el tablero">⇅</button></div>
@@ -2220,7 +2227,7 @@ function meters(){const who=pl,n=stats.n,pc=x=>n?Math.round(100*x/n):0;
 function score(){$('meters').innerHTML=meters()}
 function finish(){
  $('prompt').innerHTML=`Fin de la partida: ${esc(GAME.res)}<small>${GAME.res==='1/2-1/2'?'La partida terminó en tablas.':'Ganó '+(GAME.res==='1-0'?GAME.w:GAME.b)+'.'}</small>`;$('pmeta').innerHTML='';
- const u=eloFromAcc(avg(stats.uAcc),stats.n),c=eloFromAcc(avg(stats.cAcc),stats.n),who=pl;played.add('P'+GAME.r+' con '+pl);lastRes={g:GAME.r,pl,u,c,pc:pctOf()};clearProg();gfSync();
+ const u=eloFromAcc(avg(stats.uAcc),stats.n),c=eloFromAcc(avg(stats.cAcc),stats.n),who=pl;played.add('P'+GAME.r+' con '+pl);lastRes={g:GAME.r,pl,u,c,pc:pctOf()};clearProg();resSave(gi,pl,{pc:pctOf(),u,c,learn:!!stats.learn,n:stats.n});gfSync();
  $('share').innerHTML=`<h2>Jugué como ${who}</h2><div class="sub">Mundial 2026 · Partida ${GAME.r} · ${esc(GAME.w)} – ${esc(GAME.b)}</div><div class="big">${pctOf()}%</div><div>de la precisión de ${who}</div><p class="sub">Elo de precisión aprox.: ${u} · ${who}: ${c} (escala provisional)</p>${meters()}${stats.learn?'<p class="sub">Jugada en modo aprendizaje</p>':''}<div class="btns" style="justify-content:center;margin-top:14px"><button class="b pri" id="bShImg">Compartir imagen</button><button class="b" id="bShare">Copiar texto</button><button class="b" id="bGoFb">Dar mi opinión</button></div>`;$('bShare').onclick=()=>shareRes(u,c,pctOf());{const pc=pctOf();$('bShImg').onclick=()=>shareImg({kick:'Mundial de Ajedrez 2026 · Partida '+GAME.r,title:'Jugué como '+who,big:pc+'%',small:'de la precisión de '+who,line:GAME.w+' – '+GAME.b+' · Elo de precisión aprox. '+u,file:'mundial2026-p'+GAME.r+'.png'},$('bShImg'))}$('bGoFb').onclick=()=>{gfSync();window.open($('fbG').href,'_blank','noopener')};
  $('stamp').className='stamp';$('stamp').style.color='';$('stamp').textContent='Partida terminada';$('final').classList.add('on');graph();review=GAME.p.length;$('nav').classList.add('on');$('final').scrollIntoView({behavior:'smooth'});
 }
@@ -2262,9 +2269,22 @@ function gfUrl(){const d=[played.size?'Partidas jugadas: '+[...played].join(', '
  return GF+'?usp=pp_url&entry.1705228037='+encodeURIComponent(d)}
 function gfSync(){$('fbG').href=gfUrl()}
 $('fbG').addEventListener('pointerdown',gfSync);$('fbG').addEventListener('focus',gfSync);$('fbG').addEventListener('click',gfSync);
-gfSync();
+gfSync();gsLabels();
 
 try{const L=JSON.parse(localStorage.getItem('last')||'null');if(L&&GAMES[L.gi]&&(L.pl==='Gukesh'||L.pl==='Sindarov')){gi=L.gi;pl=L.pl;syncSide()}}catch(e){}
+
+// ---- historial del usuario ----
+function resAll(){try{return JSON.parse(localStorage.getItem('res')||'{}')}catch(e){return {}}}
+function resSave(k,p,o){const R=resAll(),key=k+':'+p,old=R[key];o.d=new Date().toISOString().slice(0,10);o.veces=(old&&old.veces||0)+1;
+ o.best=Math.max(o.learn?0:o.pc,old&&old.best||0)||null;R[key]=o;try{localStorage.setItem('res',JSON.stringify(R))}catch(e){}gsLabels();if(!$('vMatch').hidden)matchView()}
+function inProg(k,p){try{for(let i=0;i<localStorage.length;i++){const x=localStorage.key(i);if(x.startsWith('prog:'+k+':'+p+':'))return true}}catch(e){}return false}
+function resStats(){const R=resAll(),by={Gukesh:[],Sindarov:[]};Object.entries(R).forEach(([key,o])=>{const p=key.split(':')[1];if(by[p]&&o.best)by[p].push(o.best)});
+ const m=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null;const all=[...by.Gukesh,...by.Sindarov];return {all:m(all),n:all.length,G:m(by.Gukesh),nG:by.Gukesh.length,S:m(by.Sindarov),nS:by.Sindarov.length}}
+function chip(k,p){const o=resAll()[k+':'+p],ini=p[0];if(o&&o.best)return `<span class="yc ${p==='Gukesh'?'cg':'cs'} ${o.best>=100?'top':''}" title="Tu mejor resultado con ${p}: ${o.best}% de su precisión">${ini} ${o.best}%</span>`;
+ if(o)return `<span class="yc ${p==='Gukesh'?'cg':'cs'} lr" title="Jugada con ${p} en modo aprendizaje">${ini} ✓</span>`;
+ if(inProg(k,p))return `<span class="yc lr" title="Partida empezada con ${p}">${ini} …</span>`;return `<span class="yc nn" title="Aún no la has jugado con ${p}">${ini} –</span>`}
+function gsLabels(){const R=resAll();[...$('gameSel').options].forEach((o,k)=>{const g=GAMES[k];const b=['Gukesh','Sindarov'].map(p=>R[k+':'+p]&&R[k+':'+p].best?p[0]+' '+R[k+':'+p].best+'%':'').filter(Boolean).join(' · ');
+ o.textContent=`${g.r}. ${g.w} – ${g.b} · ${g.res==='1/2-1/2'?'½–½':g.res}${b?'  ✓ '+b:''}`})}
 // ---------- vistas ----------
 const VIEWS=['jugar','match','jugadores','previo','finales','espectaculares'];let view='jugar';
 function showView(v){if(!VIEWS.includes(v))v='jugar';view=v;$('vJugar').hidden=v!=='jugar';$('vMatch').hidden=v!=='match';$('vJug').hidden=v!=='jugadores';$('vPrev').hidden=v!=='previo';if(v==='previo')prevView();if(mvg&&mvHost&&mvHost!==({match:'vMatch',previo:'vPrev'})[v]){$('mv').hidden=true;mvg=null}if(v==='jugadores')jugView();$('vPz').hidden=!['finales','combinaciones','espectaculares'].includes(v);$('sub').hidden=v!=='jugar';
@@ -2278,10 +2298,16 @@ function matchView(){let w=0,s=0;const acc=[[0,0]];GAMES.forEach(g=>{const gw=g.
  $('mSub').textContent=`Campeonato del Mundo 2026 · ${GAMES.length} partidas · Gukesh ${f(w)} – ${f(s)} Sindarov`;
  const spark=g=>{const n=g.p.length,A2={};g.an.j.forEach(r=>A2[r[0]]=r[7]);let pts=[];for(let i=0;i<n;i++){const c=A2[i]!=null?(i%2?-A2[i]:A2[i]):0;pts.push(`${(108*i/(n-1)+1).toFixed(1)},${(14-12*(wp(c)-50)/50).toFixed(1)}`)}
   return `<svg viewBox="0 0 110 28" aria-hidden="true"><line x1="0" x2="110" y1="14" y2="14" style="stroke:var(--line)"/><polyline points="${pts.join(' ')}" fill="none" style="stroke:var(--ink)" stroke-width="1.3"/></svg>`};
- $('mTab').innerHTML='<tr><th>N.º</th><th>Fecha</th><th>Blancas – Negras</th><th class="op">Apertura</th><th>Jug.</th><th>Res.</th><th class="sp">Evaluación</th><th></th></tr>'+GAMES.map((g,k)=>{const rs=g.res==='1/2-1/2'?'½–½':g.res;
-  return `<tr><td class="n">${g.r}</td><td>${esc((g.d||'').slice(5).split('/').reverse().join('/'))}</td><td>${esc(g.w)} – ${esc(g.b)}</td><td class="op">${esc(g.eco||'')} ${esc((g.op||'').split(':')[0])}</td><td>${Math.ceil(g.p.length/2)}</td><td class="rs${g.res==='1/2-1/2'?'':' w'}">${rs}</td><td class="sp">${spark(g)}</td><td class="bt"><button data-k="${k}">Jugar</button> <button data-v="${k}" class="ver">Ver</button></td></tr>`}).join('');
- mGraph.acc=acc;drawMG()}
+ $('mTab').innerHTML='<tr><th>N.º</th><th>Fecha</th><th>Blancas – Negras</th><th class="op">Apertura</th><th>Jug.</th><th>Res.</th><th class="sp">Evaluación</th><th>Tú</th><th></th></tr>'+GAMES.map((g,k)=>{const rs=g.res==='1/2-1/2'?'½–½':g.res;
+  return `<tr><td class="n">${g.r}</td><td>${esc((g.d||'').slice(5).split('/').reverse().join('/'))}</td><td>${esc(g.w)} – ${esc(g.b)}</td><td class="op">${esc(g.eco||'')} ${esc((g.op||'').split(':')[0])}</td><td>${Math.ceil(g.p.length/2)}</td><td class="rs${g.res==='1/2-1/2'?'':' w'}">${rs}</td><td class="sp">${spark(g)}</td><td class="you">${chip(k,'Gukesh')}${chip(k,'Sindarov')}</td><td class="bt"><button data-k="${k}">Jugar</button> <button data-v="${k}" class="ver">Ver</button></td></tr>`}).join('');
+ mGraph.acc=acc;drawMG();meCard()}
 const mGraph=$('mGraph');
+
+function meCard(){const S=resStats(),PSx=(()=>{try{return JSON.parse(localStorage.getItem('pzSolved')||'{}')}catch(e){return {}}})();
+ const pzc2=k=>(PZ[k]||[]).filter(z=>PSx[z.id]).length+' de '+(PZ[k]||[]).length;
+ $('mMe').innerHTML=S.n?`<div class="mek"><div><b>${S.all}%</b><span>tu media</span></div><div><b>${S.n}</b><span>${S.n===1?'partida jugada':'partidas jugadas'}</span></div><div><b>${S.G!=null?S.G+'%':'–'}</b><span>con Gukesh${S.nG?' ('+S.nG+')':''}</span></div><div><b>${S.S!=null?S.S+'%':'–'}</b><span>con Sindarov${S.nS?' ('+S.nS+')':''}</span></div></div>
+  <p class="note">Porcentaje de la precisión del jugador; se cuenta tu mejor resultado en cada partida (sin modo aprendizaje). Finales resueltos: ${pzc2('finales')} · Espectaculares: ${pzc2('espectaculares')}. Se guarda en este navegador.</p>`
+  :`<p style="margin:0"><b>Tu progreso</b> aparecerá aquí: tu % en cada partida y tu media. Empieza en <a href="#jugar">Jugar</a>.</p>`}
 function drawMG(){const s=mGraph,acc=s.acc;if(!acc||$('vMatch').hidden)return;const W=s.clientWidth,H=s.clientHeight,n=acc.length-1,mx=Math.max(...acc.flat(),1),pad=28;
  const X=i=>pad+(W-pad-10)*i/n,Y=v=>H-20-(H-52)*v/mx;let h='';
  for(let v=0;v<=mx;v++)h+=`<line x1="${pad}" x2="${W-10}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--line)"/><text x="${pad-8}" y="${Y(v)+4}" font-size="11" text-anchor="end" style="fill:var(--mut)">${v}</text>`;
