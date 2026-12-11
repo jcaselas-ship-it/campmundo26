@@ -138,31 +138,41 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .fb textarea,.fb input[type=text]{width:100%;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;font:15px Inter,sans-serif}
 .fb textarea{min-height:90px;resize:vertical}
 .fb .ok{color:var(--good);font-size:14px;min-height:20px;margin-top:6px}
+
+.top{position:relative}.hd{flex:1 1 300px;min-width:0;padding-right:190px}
+.tools{position:absolute;top:0;right:0;display:flex;gap:8px;align-items:center}
+.tools .fbl{min-height:40px;display:inline-flex;align-items:center;padding:0 14px;border-radius:10px;background:color-mix(in srgb,#9b6fd6 22%,var(--card));border:1px solid color-mix(in srgb,#9b6fd6 55%,var(--line));color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
+.tools .set{position:relative;border-radius:10px;margin:0}
+.tools .set summary{width:40px;min-height:40px;height:40px;justify-content:center;padding:0;font-size:22px;line-height:1}
+.tools .set summary::after{content:none}.tools .set[open] summary::after{content:none}
+.tools .set .g{position:absolute;right:0;top:calc(100% + 6px);width:min(340px,calc(100vw - 24px));background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;z-index:30;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.tools .set .g .b{min-height:44px}
+@media(max-width:600px){.hd{padding-right:0;flex-basis:100%}.tools{top:2px}.band h1{padding-right:150px;font-size:24px}.tools .fbl{min-height:36px;padding:0 10px;font-size:13px}.tools .set summary{width:36px;height:36px;min-height:36px;font-size:20px}}
 </style></head><body>
 <div class="band">
  <div class="top">
-  <div><h1 id="ttl">Mundial Ajedrez 2026</h1><p class="sub" id="sub"></p></div>
+  <div class="hd"><h1 id="ttl">Mundial Ajedrez 2026</h1><p class="sub" id="sub"></p></div><div class="tools"><a class="b fbl" id="fbG" href="https://docs.google.com/forms/d/e/1FAIpQLSdwDSSZ0Bppz-omCuSDfjXAFXw6Pyk7mOW5IOyehqn2wEcsXw/viewform" target="_blank" rel="noopener">Dar mi opinión</a><details class="card set" id="set"><summary aria-label="Ajustes: tablero, piezas, tema y sonido" title="Ajustes">⚙</summary><div class="g">
+    <div class="sw" id="bdSw" role="radiogroup" aria-label="Tablero"></div>
+    <label>Piezas<select id="pzSel"></select></label>
+    <label>Sonido<select id="sdSel"></select></label><button class="b" id="bSnd" aria-pressed="true" style="align-self:end">Sonido: sí</button>
+    <label>Paradas<select id="paSel"><option value="all">Casi todas</option><option value="ess">Rápida: solo las clave (≈12)</option></select></label>
+    <label>Tema<select id="thSel"><option value="auto">Automático</option><option value="dark">Oscuro</option><option value="light">Claro</option></select></label>
+   </div></details></div>
   <div class="seg" id="sideSel"><button data-p="Gukesh" class="on">Con Gukesh</button><button data-p="Sindarov">Con Sindarov</button></div>
  </div>
- <nav class="vt" id="vt"><a href="#jugar" data-v="jugar">Jugar</a><a href="#match" data-v="match">El match</a><a href="#finales" data-v="finales">Finales</a><a href="#combinaciones" data-v="combinaciones">Combinaciones</a><a href="#espectaculares" data-v="espectaculares">Espectaculares</a></nav>
+ <nav class="vt" id="vt"><a href="#jugar" data-v="jugar">Jugar</a><a href="#match" data-v="match">El match</a><a href="#finales" data-v="finales">Finales</a><a href="#espectaculares" data-v="espectaculares">Espectaculares</a></nav>
  <section id="vJugar">
  <div class="main">
   <div class="bw"><div class="evb" id="evb"><i id="evf" style="height:50%"></i><b id="evt" style="bottom:4px">0.0</b></div>
   <div class="bx"><div class="board" id="board"></div></div><div class="stamp" id="stamp">Preparando la partida…</div>
   <div class="under"><div class="nav" id="nav" aria-label="Repasar la partida"><button id="nF" aria-label="Inicio">⏮</button><button id="nP" aria-label="Anterior">◀</button><button id="nN" aria-label="Siguiente">▶</button><button id="nL" aria-label="Final">⏭</button></div><label class="gsel"><span>Partida</span><select id="gameSel"></select></label>
-   <details class="card set" id="set"><summary>Tablero, piezas, sonido y tema</summary><div class="g">
-    <div class="sw" id="bdSw" role="radiogroup" aria-label="Tablero"></div>
-    <label>Piezas<select id="pzSel"></select></label>
-    <label>Sonido<select id="sdSel"></select></label>
-    <label>Paradas<select id="paSel"><option value="all">Casi todas</option><option value="ess">Rápida: solo las clave (≈12)</option></select></label>
-    <label>Tema<select id="thSel"><option value="auto">Automático</option><option value="dark">Oscuro</option><option value="light">Claro</option></select></label>
-   </div></details></div></div>
+   </div></div>
   <div class="side">
    <div class="card c-prompt"><div class="prompt" id="prompt">Preparando la partida…</div><div class="meta" id="pmeta"></div><div class="resume" id="resume" hidden>Sigues donde lo dejaste. Pulsa «Reiniciar» para empezar de nuevo.</div><div class="hintbox" id="hintbox" hidden></div></div>
    <div class="card gauge"><svg id="gauge" viewBox="0 0 320 190" role="img" aria-label="Elo de precisión"></svg>
     <div id="meters"></div></div>
    <div class="card res" id="res" hidden></div>
-   <div class="btns"><button class="b" id="bHint">Pista 1 de 3</button><button class="b" id="bSkip">Ver la jugada</button><button class="b" id="bRe">Reiniciar</button><button class="b" id="bSnd" aria-pressed="true">Sonido: sí</button><button class="b" id="bFb">Dar mi opinión</button></div>
+   <div class="btns"><button class="b" id="bHint">Pista 1 de 3</button><button class="b" id="bSkip">Ver la jugada</button><button class="b" id="bRe">Reiniciar</button></div>
    <label class="tog"><input type="checkbox" id="learn"> Modo aprendizaje: la pista de idea aparece sola en cada parada (no cuenta para el Elo)</label>
    <div class="card moves" id="moves"></div>
   </div>
@@ -184,10 +194,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
    <div class="card"><b id="pzTitle"></b><div class="pzl" id="pzList"></div><p class="note" id="pzScore" style="margin-top:10px"></p></div>
    <div class="card moves" id="pzMoves"></div></div></div>
  </section>
-<section class="card fb" id="fb">
-  <h2>Tu opinión</h2><p class="sub">Es un prototipo para el club. Cuéntanos qué te ha gustado, qué mejorarías y qué te gustaría ver en la web definitiva. Es un formulario de Google: tarda un minuto y no hace falta iniciar sesión.</p>
-  <div class="btns" style="margin-top:12px"><a class="b pri" id="fbG" href="https://docs.google.com/forms/d/e/1FAIpQLSdwDSSZ0Bppz-omCuSDfjXAFXw6Pyk7mOW5IOyehqn2wEcsXw/viewform" target="_blank" rel="noopener">Abrir el formulario</a></div>
- </section>
+
  <p class="note">Prototipo para testers del club. Partidas del Campeonato del Mundo 2026 (solo las jugadas). Evaluaciones: Stockfish 17.1, profundidad 18, 4 mejores jugadas. La fórmula del Elo de precisión es provisional. Si juegas algo fuera de las 4 del motor, aquí se cuenta como pérdida grande; en la web real lo valorará un motor en el navegador.</p>
 </div>
 <script>/* chess.js 0.10.3, BSD-2-Clause, Jeff Hlywa */
@@ -2210,10 +2217,10 @@ function gfUrl(){const d=[played.size?'Partidas jugadas: '+[...played].join(', '
 function gfSync(){$('fbG').href=gfUrl()}
 $('fbG').addEventListener('pointerdown',gfSync);$('fbG').addEventListener('focus',gfSync);$('fbG').addEventListener('click',gfSync);
 gfSync();
-$('bFb').onclick=()=>$('fb').scrollIntoView({behavior:'smooth'});
+
 try{const L=JSON.parse(localStorage.getItem('last')||'null');if(L&&GAMES[L.gi]&&(L.pl==='Gukesh'||L.pl==='Sindarov')){gi=L.gi;pl=L.pl;syncSide()}}catch(e){}
 // ---------- vistas ----------
-const VIEWS=['jugar','match','finales','combinaciones','espectaculares'];let view='jugar';
+const VIEWS=['jugar','match','finales','espectaculares'];let view='jugar';
 function showView(v){if(!VIEWS.includes(v))v='jugar';view=v;$('vJugar').hidden=v!=='jugar';$('vMatch').hidden=v!=='match';$('vPz').hidden=!['finales','combinaciones','espectaculares'].includes(v);$('sub').hidden=v!=='jugar';
  $('sideSel').style.visibility=v==='jugar'?'':'hidden';[...$('vt').children].forEach(a=>a.classList.toggle('on',a.dataset.v===v));
  if(v==='match')matchView();if(!$('vPz').hidden)pzOpen(v)}
@@ -2276,6 +2283,7 @@ $('pzH').onclick=()=>{const z=PZ[pzk][pzi];if(!z||pzStep>=z.moves.length||pzStep
 $('pzS').onclick=()=>{const z=PZ[pzk][pzi];if(!z||pzBusy)return;pzHint=9;pzBusy=true;const go=()=>{if(pzStep>=z.moves.length){pzBusy=false;pzStampSet('Solución','var(--blue)','repítela cuando quieras');return}pzPlay(z.moves[pzStep]);setTimeout(go,700)};go()};
 $('pzR').onclick=()=>pzLoad(pzi);
 $('pzN').onclick=()=>pzLoad((pzi+1)%(PZ[pzk]||[1]).length);
+document.addEventListener('click',e=>{const d=$('set');if(d.open&&!d.contains(e.target))d.open=false});
 window.__pz={load:i=>pzLoad(i),st:()=>({k:pzk,i:pzi,step:pzStep,fen:pzc&&pzc.fen(),z:(PZ[pzk]||[])[pzi]})};
 const hv=location.hash.slice(1);
 reset();
