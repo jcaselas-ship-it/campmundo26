@@ -104,7 +104,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media(max-width:860px){.pzw{grid-template-columns:minmax(0,1fr)}}
 .pzl{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.pzl button{min-height:40px;padding:4px 10px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--mut);font:600 13px/1.15 Inter;cursor:pointer;text-align:left}
 .pzl button small{display:block;font:500 11px Inter}.pzl button.on{border-color:var(--gold);color:var(--ink)}.pzl button.ok{background:color-mix(in srgb,var(--good) 18%,var(--card))}
-@media(max-width:600px){.band .mtab .op,.band .mtab .sp{display:none}.vt{gap:0}.vt a{padding:8px 4.5px;font-size:12.5px}}
+@media(max-width:600px){.band .mtab .op,.band .mtab .sp{display:none}.vt{gap:0}.vt a{padding:8px 3.5px;font-size:12px}}
 .under{grid-column:2;display:flex;flex-direction:column;gap:10px}
 .gsel{display:flex;align-items:center;gap:10px;font-weight:600}.gsel span{flex:none}
 .gsel select{flex:1;min-height:46px;font:600 16px Inter,sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--gold);border-radius:10px;padding:0 10px}
@@ -171,7 +171,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
    </div></details></div>
   <div class="seg" id="sideSel"><button data-p="Gukesh" class="on">Con Gukesh</button><button data-p="Sindarov">Con Sindarov</button></div>
  </div>
- <nav class="vt" id="vt"><a href="#jugar" data-v="jugar">Jugar</a><a href="#match" data-v="match">El match</a><a href="#jugadores" data-v="jugadores">Jugadores</a><a href="#finales" data-v="finales">Finales</a><a href="#espectaculares" data-v="espectaculares">Espectaculares</a></nav>
+ <nav class="vt" id="vt"><a href="#jugar" data-v="jugar">Jugar</a><a href="#match" data-v="match">El match</a><a href="#jugadores" data-v="jugadores">Jugadores</a><a href="#previo" data-v="previo">Previo</a><a href="#finales" data-v="finales">Finales</a><a href="#espectaculares" data-v="espectaculares">Espectaculares</a></nav>
  <section id="vJugar">
  <div class="main">
   <div class="bw"><div class="evb" id="evb"><i id="evf" style="height:50%"></i><b id="evt" style="bottom:4px">0.0</b></div>
@@ -205,6 +205,10 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 
  <section id="vJug" hidden><div class="pls" id="pls"></div>
   <p class="note" style="margin-top:12px">Elo FIDE de la lista de diciembre de 2026. Fuentes: FIDE, Chess.com y Wikipedia. El Elo cambia cada mes: el enlace lleva a la ficha oficial actualizada.</p></section>
+ <section id="vPrev" hidden><p class="champ" id="pvH"></p><p class="sub" id="pvS"></p>
+  <div id="pvSlot"></div>
+  <div class="card" style="margin-top:14px;overflow-x:auto"><table class="mtab" id="pvTab"></table></div>
+  <p class="note" style="margin-top:10px">Partidas entre Gukesh y Sindarov antes del Mundial (solo las jugadas). Incluye partidas rápidas, relámpago y online, que no cuentan para el Elo clásico.</p></section>
  <section id="vPz" hidden>
   <div class="pzw"><div class="bw"><div></div><div class="bx"><div class="board" id="pzBoard"></div></div><div class="stamp" id="pzStamp">Elige una posición</div></div>
   <div class="side"><div class="card"><div class="prompt" id="pzPrompt"></div><div class="meta" id="pzMeta"></div><div class="hintbox" id="pzHint" hidden></div></div>
@@ -2238,8 +2242,8 @@ gfSync();
 
 try{const L=JSON.parse(localStorage.getItem('last')||'null');if(L&&GAMES[L.gi]&&(L.pl==='Gukesh'||L.pl==='Sindarov')){gi=L.gi;pl=L.pl;syncSide()}}catch(e){}
 // ---------- vistas ----------
-const VIEWS=['jugar','match','jugadores','finales','espectaculares'];let view='jugar';
-function showView(v){if(!VIEWS.includes(v))v='jugar';view=v;$('vJugar').hidden=v!=='jugar';$('vMatch').hidden=v!=='match';$('vJug').hidden=v!=='jugadores';if(v==='jugadores')jugView();$('vPz').hidden=!['finales','combinaciones','espectaculares'].includes(v);$('sub').hidden=v!=='jugar';
+const VIEWS=['jugar','match','jugadores','previo','finales','espectaculares'];let view='jugar';
+function showView(v){if(!VIEWS.includes(v))v='jugar';view=v;$('vJugar').hidden=v!=='jugar';$('vMatch').hidden=v!=='match';$('vJug').hidden=v!=='jugadores';$('vPrev').hidden=v!=='previo';if(v==='previo')prevView();if(mvg&&mvHost&&mvHost!==({match:'vMatch',previo:'vPrev'})[v]){$('mv').hidden=true;mvg=null}if(v==='jugadores')jugView();$('vPz').hidden=!['finales','combinaciones','espectaculares'].includes(v);$('sub').hidden=v!=='jugar';
  $('sideSel').style.visibility=v==='jugar'?'':'hidden';[...$('vt').children].forEach(a=>a.classList.toggle('on',a.dataset.v===v));
  if(v==='match')matchView();if(!$('vPz').hidden)pzOpen(v)}
 addEventListener('hashchange',()=>showView(location.hash.slice(1)));
@@ -2303,10 +2307,11 @@ $('pzR').onclick=()=>pzLoad(pzi);
 $('pzN').onclick=()=>pzLoad((pzi+1)%(PZ[pzk]||[1]).length);
 document.addEventListener('click',e=>{const d=$('set');if(d.open&&!d.contains(e.target))d.open=false});
 
-let mvg=null,mvi=0,mvFlip=false,mvCp={};
-function mvOpen(k){mvg=GAMES[k];mvi=0;mvFlip=false;mvCp={};mvg.an.j.forEach(r=>{if(r[7]!=null)mvCp[r[0]]=r[0]%2?-r[7]:r[7]});
- $('mvT').textContent=`Partida ${mvg.r} · ${mvg.w} – ${mvg.b} · ${mvg.res==='1/2-1/2'?'½–½':mvg.res}`;
- $('mvM').textContent=`${(mvg.d||'').split('/').reverse().join('/')} · ${mvg.eco||''} ${(mvg.op||'').split(':')[0]}`;
+let mvg=null,mvi=0,mvFlip=false,mvCp={},mvHost=null;
+function mvOpen(k,g,host){mvg=g||GAMES[k];mvHost=host||'vMatch';const card=$('mv');if(host==='vPrev')$('pvSlot').appendChild(card);else{const m=$('vMatch'),ref=m.querySelector('.card:not(.mv)');m.insertBefore(card,ref)}
+ $('mvJ').style.display=g?'none':'';mvi=0;mvFlip=false;mvCp={};(mvg.an?mvg.an.j:[]).forEach(r=>{if(r[7]!=null)mvCp[r[0]]=r[0]%2?-r[7]:r[7]});
+ $('mvT').textContent=`${mvg.r?'Partida '+mvg.r+' · ':''}${mvg.w} – ${mvg.b} · ${mvg.res==='1/2-1/2'?'½–½':mvg.res}`;
+ $('mvM').textContent=`${(mvg.d||'').split('/').reverse().join('/')}${mvg.ev?' · '+mvg.ev:''} · ${mvg.eco||''} ${(mvg.op||'').split(':')[0]}${mvg.we?` · Elo: ${mvg.w} ${mvg.we}, ${mvg.b} ${mvg.be}`:''}`;
  $('mv').hidden=false;mvGo(mvg.p.length);mvGo(0);$('mv').scrollIntoView({behavior:'smooth',block:'start'})}
 function mvGo(n){if(!mvg)return;n=Math.max(0,Math.min(mvg.p.length,n));const c=new Chess();let last=null;for(let i=0;i<n;i++)last=c.move(mvg.p[i]);mvi=n;
  const bd=c.board();let s='';for(let rr=0;rr<8;rr++)for(let cc=0;cc<8;cc++){const r=mvFlip?7-rr:rr,col=mvFlip?7-cc:cc,sq='abcdefgh'[col]+(8-r),p=bd[r][col];let cls=(r+col)%2?'d':'l';
@@ -2320,7 +2325,7 @@ $('mvF').onclick=()=>mvGo(0);$('mvP').onclick=()=>mvGo(mvi-1);$('mvN').onclick=(
 $('mvR').onclick=()=>{mvFlip=!mvFlip;mvGo(mvi)};$('mvX').onclick=()=>{$('mv').hidden=true;mvg=null};
 $('mvMoves').onclick=e=>{const sp=e.target.closest('span[data-i]');if(sp)mvGo(+sp.dataset.i)};
 $('mvJ').onclick=()=>{if(!mvg)return;gi=GAMES.indexOf(mvg);location.hash='jugar';reset()};
-document.addEventListener('keydown',e=>{if(view!=='match'||!mvg||$('mv').hidden||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowLeft'){mvGo(mvi-1);e.preventDefault()}else if(e.key==='ArrowRight'){mvGo(mvi+1);e.preventDefault()}});
+document.addEventListener('keydown',e=>{if(!['match','previo'].includes(view)||!mvg||$('mv').hidden||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowLeft'){mvGo(mvi-1);e.preventDefault()}else if(e.key==='ArrowRight'){mvGo(mvi+1);e.preventDefault()}});
 
 const PLAYERS=[
  {n:'Javokhir Sindarov',k:'Sindarov',fid:'14205483',fed:'Uzbekistán',nac:'8 de diciembre de 2005, Taskent (Uzbekistán)',elo:2782,rk:4,top:'Máximo: 2782 (diciembre de 2026)',gm:'Gran Maestro en 2018, con 12 años y 10 meses',
@@ -2335,6 +2340,17 @@ function jugView(){if($('pls').dataset.ok)return;$('pls').dataset.ok=1;
   <dl><dt>Nacimiento</dt><dd>${esc(p.nac)}</dd><dt>Título</dt><dd>${esc(p.gm)}</dd><dt>Elo</dt><dd>${esc(p.top)}</dd><dt>En el match</dt><dd>${pl2(s.w,'victoria')} (${s.ww} con blancas, ${s.wb} con negras), ${s.d} tablas y ${pl2(s.l,'derrota')}</dd></dl>
   <b class="plh">Palmarés</b><ul>${p.hit.map(h=>`<li>${esc(h)}</li>`).join('')}</ul>
   <a class="b pri" href="https://ratings.fide.com/profile/${p.fid}" target="_blank" rel="noopener">Ficha FIDE de ${esc(p.k)} ↗</a></div>`}).join('')}
+
+const PREV=[{"d":"2026/05/09","ev":"GCT Super Blitz Poland","site":"Warsaw POL","w":"Gukesh","b":"Sindarov","res":"0-1","eco":"C72","op":"Ruy Lopez: Morphy Defense, Modern Steinitz Defense","we":"2732","be":"2745","p":["e4","e5","Nf3","Nc6","Bb5","a6","Ba4","d6","O-O","Bd7","c3","g6","d4","Bg7","Re1","Nf6","Nbd2","O-O","Nf1","exd4","cxd4","b5","Bc2","Bg4","Be3","Nd7","Rc1","Bxf3","gxf3","Qf6","d5","Nce5","f4","Nc4","b3","Nxe3","fxe3","Rfe8","Ng3","Rac8","Qg4","Qe7","Qf3","c5","dxc6","Rxc6","Bb1","Rc5","b4","Rc4","Rxc4","bxc4","Bc2","d5","a3","a5","Rb1","axb4","axb4","Nb6","exd5","Qxe3+","Qxe3","Rxe3","d6","Rc3","Be4","f5","Bc6","Rd3","Bb5","Rxd6","Rc1","Rd4","Ne2","Re4","Kf2","c3","Kf3","Rxb4","Bd3","Nd5","Rb1","Rxb1","Bxb1","Nb4"]},{"d":"2026/05/08","ev":"GCT Super Blitz Poland","site":"Warsaw POL","w":"Sindarov","b":"Gukesh","res":"1-0","eco":"C50","op":"Italian Game: Giuoco Pianissimo, Italian Four Knights Variation","we":"2745","be":"2732","p":["e4","e5","Nf3","Nc6","Bc4","Bc5","Nc3","Nf6","d3","d6","a3","h6","h3","a5","Be3","Ba7","O-O","O-O","d4","exd4","Nxd4","Ne5","Ba2","Re8","Re1","c6","Qe2","Ng6","Rad1","Qe7","Nf5","Bxf5","exf5","Nf8","Bxa7","Qxe2","Rxe2","Rxe2","Nxe2","Rxa7","Rxd6","N8d7","f3","Kf8","Kf2","Ra8","g4","Nb6","Rd4","Nfd5","Ng3","Nf6","h4","Re8","Ne2","Nfd5","c4","Nf6","c5","Nbd5","g5","hxg5","hxg5","Nd7","Bxd5","cxd5","Rxd5","Ke7","Nd4","Rh8","c6","bxc6","Nxc6+","Ke8","Rxa5"]},{"d":"2026/05/06","ev":"GCT Super Rapid Poland","site":"Warsaw POL","w":"Sindarov","b":"Gukesh","res":"0-1","eco":"B10","op":"Caro-Kann Defense: Endgame Offer","we":"2745","be":"2732","p":["e4","c6","Nf3","d5","d3","Qc7","exd5","cxd5","c4","Nf6","Nc3","e6","g3","Bb4","Bg2","dxc4","Bf4","Qa5","dxc4","Bxc3+","bxc3","Qxc3+","Nd2","e5","Rc1","Qa5","Bg5","Bg4","Qc2","Nc6","O-O","O-O","h3","Be6","Bxf6","gxf6","Ne4","Kg7","f4","f5","Ng5","e4","Qb2+","Kg8","Kh2","Qb6","Qe2","Qd4","Nxe4","fxe4","f5","Bc8","Rcd1","Qf6","Qxe4","Rd8","Rxd8+","Nxd8","Qe8+","Kg7","Rf4","h5","Qe2","Bd7","Qxh5","Nc6","Rh4","Re8","Qg4+","Kf8","Qf4","Re2","Qf3","Rxa2","Qe3","Qb2","Qh6+","Ke8","Qh8+","Qxh8","Rxh8+","Ke7","g4","a5","Kg3","a4","Ra8","a3","h4","Ne5","Bd5","Bc6","h5","Bxd5","cxd5","Ra1","h6","Rg1+","Kf4","f6","h7","Rxg4+","Ke3","Nf7"]},{"d":"2026/01/17","ev":"88th Tata Steel Masters","site":"Wijk aan Zee NED","w":"Sindarov","b":"Gukesh","res":"1/2-1/2","eco":"D37","op":"Queen's Gambit Declined: Barmen Variation","we":"2726","be":"2754","p":["d4","Nf6","c4","e6","Nf3","d5","Nc3","Nbd7","Qc2","Bb4","cxd5","exd5","Bg5","h6","Bxf6","Bxc3+","Qxc3","Nxf6","e3","Ne4","Qa3","Nd6","Bd3","O-O","O-O","c6","Ne5","Bf5","Bxf5","Nxf5","Qc3","a5","a4","Qe7","Rab1","Nd6","b4","axb4","Qxb4","Ra7","Nd3","Qc7","Rfc1","Rfa8","Nc5","Nc4","Nd3","h5","h3","g6","Re1","h4","Rec1","Kg7","Re1","Kg8","Rec1","Qd8","Ne5","Nd6","Ra1","Ne4","Ra2","Qd6","Qb6","Qe7","Qb3","Ra5","Nd3","b5","Rca1","Qa7","Qc2","bxa4","Nb4","Qb7","Rxa4","Qxb4","Rxb4","Rxa1+","Kh2","Kg7","Rb7","Rf1","Qxc6","Raa1","Rxf7+","Kxf7","Qxd5+","Kg7","Qe5+","Nf6","Qe7+","Kh6","Qf8+","Kh7","Qf7+","Kh6","Qf8+","Kh5","Qh8+","Kg5","f4+","Kf5","Qxh4","Rh1+","Kg3","Ne4+","Kf3","Rhf1+","Ke2","Rf2+","Kd3","Rd2+","Kc4","Rc1+","Kb3","Rc3+","Kb4","Rb2+","Ka4","Ra2+","Kb4","Rb2+","Ka4","Rxe3","Qg4+","Kf6","Qh4+","Ke6","Qd8","Ra2+","Kb4","Rb2+","Ka4","Rxg2","Qg8+","Kf5","Qf8+","Nf6","Qc5+","Kxf4","Qd6+","Kf5","Qc5+","Kf4","Qd6+","Kg5","h4+","Kf5","Qc5+","Kf4","Qd6+","Kf5","Qc5+"]},{"d":"2025/03/25","ev":"Titled Tue 25th Mar Early","site":"chess.com INT","w":"Sindarov","b":"Gukesh","res":"1/2-1/2","eco":"B10","op":"Caro-Kann Defense: Endgame Offer","we":"2707","be":"2787","p":["e4","c6","Nf3","d5","d3","e6","Nc3","Nf6","Qe2","d4","Nb1","e5","g3","Bd6","Bg2","O-O","O-O","c5","a4","Nc6","Na3","Re8","Nc4","Bf8","Kh1","Rb8","Ng1","Bg4","f3","Be6","b3","a6","f4","exf4","Bxf4","Rc8","a5","Nd7","Bh3","f5","Qg2","fxe4","dxe4","Bxh3","Nxh3","h6","Nf2","Qf6","Nd3","Qe6","Rae1","Rcd8","Bc7","Rc8","Bf4","g5","Bd2","Bg7","h4","Qg6","hxg5","hxg5","Rf5","Rf8","Rxg5","Qh7+","Kg1","Rce8","Nd6","Re6","Nf5","Rg6","Rxg6","Qxg6","Rf1","Nde5","Nxe5","Bxe5","Nh6+","Kg7","Nf5+","Kg8","Nh6+","Kg7","Nf5+","Kg8"]},{"d":"2022/05/22","ev":"5th Sharjah Masters 2022","site":"Sharjah UAE","w":"Sindarov","b":"Gukesh","res":"1-0","eco":"B31","op":"Sicilian Defense: Nyezhmetdinov-Rossolimo Attack, Fianchetto Variation","we":"2609","be":"2614","p":["e4","c5","Nf3","Nc6","Bb5","g6","Bxc6","dxc6","d3","Qc7","O-O","e5","a4","a5","Na3","f6","c3","Be6","d4","Rd8","Be3","Bg4","d5","f5","h3","Bxf3","Qxf3","fxe4","Qg3","Rxd5","f3","Bh6","Bxh6","Nxh6","fxe4","Rd7","Nc4","Nf7","h4","O-O","h5","Kg7","Ne3","Qd8","Nf5+","Kh8","hxg6","hxg6","Qxg6","Qg5","Ne7","Qxe7","Rf5","Ng5","Rxg5","Qg7","Rh5+","Kg8","Qe6+","Rff7","Rf1","Kf8","Rhf5"]},{"d":"2018/02/04","ev":"14th Moscow Open A 2018","site":"Moscow RUS","w":"Gukesh","b":"Sindarov","res":"0-1","eco":"A04","op":"Zukertort Opening: Kingside Fianchetto","we":"2320","be":"2421","p":["Nf3","g6","g3","Bg7","d4","c5","d5","Nf6","Bg2","d6","O-O","b5","a4","b4","Re1","O-O","e4","Nbd7","Nbd2","a5","Nc4","Ba6","Nfd2","Qc7","f4","Rad8","e5","dxe5","fxe5","Nxd5","Bxd5","Nxe5","Ne3","c4","Qe2","e6","Bxc4","Nxc4","Ndxc4","Rc8","Qf2","Bxc4","Ng4","f5","Ne3","Ba6","Ng2","Qxc2","Qxc2","Rxc2","Rxe6","Bb7","Ne3","Bd4","Kf1","Rxh2","Rd6","Bc5","Rd7","Ba6+","Ke1","Bxe3"]}];
+const ritmo=g=>/titled/i.test(g.ev)?'Relámpago online':/blitz/i.test(g.ev)?'Relámpago':/rapid/i.test(g.ev)?'Rápidas':'Clásica';
+function prevView(){if($('pvTab').dataset.ok)return;$('pvTab').dataset.ok=1;
+ const sc={Gukesh:0,Sindarov:0},cl={Gukesh:0,Sindarov:0};let d=0,dc=0;
+ PREV.forEach(g=>{const c=ritmo(g)==='Clásica';if(g.res==='1/2-1/2'){d++;if(c)dc++}else{const w=g.res==='1-0'?g.w:g.b;sc[w]++;if(c)cl[w]++}});
+ $('pvH').innerHTML=`Antes del match: <b>Sindarov ${sc.Sindarov}</b> · Gukesh ${sc.Gukesh} · ${d} tablas`;
+ $('pvS').textContent=`${PREV.length} partidas entre ellos. Solo clásicas: Sindarov ${cl.Sindarov}, Gukesh ${cl.Gukesh}, ${dc} ${dc===1?'tablas':'tablas'}.`;
+ $('pvTab').innerHTML='<tr><th>Fecha</th><th>Torneo</th><th>Ritmo</th><th>Blancas – Negras</th><th class="op">Apertura</th><th>Jug.</th><th>Res.</th><th></th></tr>'+PREV.map((g,k)=>{const rs=g.res==='1/2-1/2'?'½–½':g.res;
+  return `<tr><td>${esc(g.d.split('/').reverse().join('/'))}</td><td>${esc(g.ev)}</td><td>${ritmo(g)}</td><td>${esc(g.w)} – ${esc(g.b)}</td><td class="op">${esc(g.eco)} ${esc(g.op.split(':')[0])}</td><td>${Math.ceil(g.p.length/2)}</td><td class="rs${g.res==='1/2-1/2'?'':' w'}">${rs}</td><td><button data-pv="${k}" class="ver">Ver</button></td></tr>`}).join('')}
+$('pvTab').onclick=e=>{const b=e.target.closest('button[data-pv]');if(b)mvOpen(null,PREV[+b.dataset.pv],'vPrev')};
 window.__pz={load:i=>pzLoad(i),st:()=>({k:pzk,i:pzi,step:pzStep,fen:pzc&&pzc.fen(),z:(PZ[pzk]||[])[pzi]})};
 const hv=location.hash.slice(1);
 reset();
